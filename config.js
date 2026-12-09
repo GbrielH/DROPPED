@@ -2,7 +2,7 @@
 window.DROPPED_CONFIG = {
   // Número do WhatsApp com DDI + DDD, só dígitos (ex.: '5511999999999').
   // Enquanto estiver vazio, o WhatsApp abre para a pessoa escolher o contato.
-  whatsapp: '',
+  whatsapp: '5511940467156',
   // Link do Instagram (ex.: 'https://instagram.com/dropped'). Vazio = não aparece.
   instagram: '',
   // Quantas artes o catálogo mostra por vez.
