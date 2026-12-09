@@ -1,30 +1,60 @@
 # Dropped — site
 
-Site da **Dropped** (roupas e uniformes personalizados): página inicial com abertura animada da logo, catálogo de modelos, tabela de preços, simulador de orçamento e envio de pedidos pelo WhatsApp.
+Site da **Dropped** (camisas personalizadas): abertura animada da logo, vitrine com o "drop do dia", categorias, novidades, catálogo com busca e sacola de pedidos enviada pelo WhatsApp.
 
-Site estático (HTML, CSS e JavaScript puro). Publicado pelo GitHub Pages a partir da branch `main`.
+Site estático (HTML, CSS e JavaScript puro), nas cores preto, amarelo e branco. Publicado pelo GitHub Pages a partir da branch `main` (pasta raiz).
 
 ## Editar o básico
 
 Tudo que muda com frequência fica em **`config.js`**:
 
-- `whatsapp`: número com DDI + DDD, só dígitos (ex.: `'5511999999999'`). Enquanto estiver vazio, o botão do WhatsApp abre para a pessoa escolher o contato.
-- `whatsappDisplay`: o número como aparece na tela (ex.: `'(11) 99999-9999'`).
-- `DROPPED_PRICES`: peças, tecidos, patches, valor da arte exclusiva e prazo. O site inteiro (tabela, "a partir de", simulador) se atualiza sozinho.
+- `whatsapp`: número com DDI + DDD, só dígitos (ex.: `'5511999999999'`). Enquanto estiver vazio, os botões do WhatsApp abrem para a pessoa escolher o contato.
+- `instagram`: usuário do Instagram, sem o @. Vazio = o link não aparece.
+- `catalogPageSize`: quantas artes o catálogo mostra por vez.
+
+## Arquivos
+
+- `index.html` — página inicial.
+- `catalogo.html` — catálogo completo (busca, categorias, visualizador e sacola). Links diretos: `catalogo.html?categoria=Feras`, `?busca=dragao`, `?modelo=M36128`.
+- `styles.css` — visual do site.
+- `app.js` — funcionamento das duas páginas (abertura, sacola, catálogo).
+- `catalog-data.js` — lista das artes (gerada, não editar à mão). Imagens em `assets/modelos/<id>/`.
 
 ## Catálogo
 
-- `catalog-data.js` — lista dos modelos (`window.DROPPED_CATALOG`), com as imagens em `assets/modelos/<id>/`.
-- Modelos com logomarca registrada (Nike, Adidas, clubes, seleções, personagens licenciados etc.) ficam de fora:
-  - `tools/marcas.mjs` — filtro pelo nome do modelo;
-  - `tools/bloqueados.json` — modelos tirados depois de olhar a arte (id → motivo).
-- `node tools/filtrar-marcas.mjs <catalogo-de-origem.js>` — refaz o `catalog-data.js` aplicando os dois filtros.
-- `npm run sync` — baixa o catálogo da Janete Artes e aplica os mesmos filtros (o site de origem pode bloquear acesso automático).
+As artes vêm de duas fontes:
+
+- **Janete Artes** — `tools/dados/janete.json` (ids só com números).
+- **Marccos Designer** — `tools/dados/marccos.json` (ids começando com `M`). Só camisetas, só a imagem da camisa (sem o mockup), com o selo "Marccos Designer" do canto removido.
+
+Artes com logomarca registrada (Nike, Adidas, clubes, seleções, personagens licenciados etc.) ficam de fora:
+
+- `tools/marcas.mjs` — filtro pelo nome da arte;
+- `tools/bloqueados.json` — artes tiradas depois de olhar a imagem (id → motivo). Para tirar uma arte do site, coloque o id aqui e rode `node tools/montar-catalogo.mjs`.
+
+Comandos (na raiz do projeto):
+
+```bash
+node tools/montar-catalogo.mjs
+```
+
+Junta as duas fontes, aplica os filtros e gera o `catalog-data.js`. Use `--listar` para ver o que ficou de fora.
+
+```bash
+python3 tools/marccos.py
+```
+
+Baixa as camisetas novas da Marccos Designer e limpa as imagens. Precisa de `pip install opencv-python-headless pillow numpy`. Artes com o selo "@marccosdesigner" no meio da estampa vão direto para `bloqueados.json`.
+
+```bash
+npm install && npm run sync
+```
+
+Baixa o catálogo da Janete Artes para `tools/dados/janete.json` (o site de origem pode bloquear acesso automático). Depois rode o `montar-catalogo.mjs`.
 
 ## Rodar no computador
 
 ```bash
-npm install
 npm start
 ```
 
@@ -32,4 +62,4 @@ Abre em `http://localhost:4173`.
 
 ## Créditos
 
-Artes de referência: Janete Artes.
+Artes: [Janete Artes](https://www.janeteartes.com/) e [Marccos Designer](https://marccosdesigner.com/), usadas com autorização dos autores.

@@ -1,5 +1,5 @@
-// Atualiza catalog-data.js com os modelos (imagens) do catálogo da Janete Artes — site Dropped.
-// Uso (na raiz do projeto):  npm install  e depois  node tools/sync-catalog.mjs
+// Atualiza tools/dados/janete.json com os modelos (imagens) do catálogo da Janete Artes — site Dropped.
+// Uso (na raiz do projeto):  npm install,  node tools/sync-catalog.mjs  e depois  node tools/montar-catalogo.mjs
 // As imagens são baixadas e hospedadas no próprio site (assets/modelos/), porque o servidor
 // da Janete Artes não exibe imagens dentro de outros sites.
 import { existsSync } from 'node:fs';
@@ -190,12 +190,13 @@ await Promise.all(Array.from({ length: 4 }, async () => {
 }));
 failed.forEach((id) => items.delete(id));
 
-// remove pastas de modelos que saíram do catálogo
+// remove pastas de modelos da Janete que saíram do catálogo (as da Marccos começam com "M" e ficam)
 if (existsSync(IMG_DIR)) {
-  for (const id of await readdir(IMG_DIR)) if (!items.has(id)) await rm(join(IMG_DIR, id), { recursive: true, force: true });
+  for (const id of await readdir(IMG_DIR)) if (!id.startsWith('M') && !items.has(id)) await rm(join(IMG_DIR, id), { recursive: true, force: true });
 }
 
-const list = [...items.values()];
-const out = join(ROOT, 'catalog-data.js');
-await writeFile(out, `// Gerado por tools/sync-catalog.mjs em ${new Date().toISOString()}\nwindow.DROPPED_CATALOG = ${JSON.stringify(list)};\n`, 'utf8');
+const list = [...items.values()].map(({ id, name, image, gallery, categories }) => ({ id, name, image, gallery, categories }));
+const out = join(ROOT, 'tools', 'dados', 'janete.json');
+await writeFile(out, JSON.stringify(list), 'utf8');
 console.log(`\nModelos exportados: ${list.length} · descartados (não é peça): ${skipped} · fora por marca registrada: ${blocked}`);
+console.log('Agora rode: node tools/montar-catalogo.mjs');

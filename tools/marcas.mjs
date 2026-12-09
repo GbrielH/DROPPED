@@ -48,6 +48,9 @@ export const TRADEMARK = new RegExp('\\b(' + [
   'ursinho pooh', 'pooh', 'care bears', 'ursinhos carinhosos', 'mortal kombat', 'street fighter', 'pac ?man', 'angry birds',
   'peaky blinders', 'la casa de papel', 'tropa de elite', 'pantera negra wakanda', 'wakanda', 'dragon ball z', 'kuromi',
   'my melody', 'homer', 'cinnamoroll', 'pochacco', 'labubu', 'stitch', 'grinch', 'jack skellington',
+  'gengar', 'banguela', 'furia d[ae] luz', 'sub ?zero', 'jasmine', 'aladdin', 'tio patinhas', 'bart', 'dexter', 'pinky e o cerebro',
+  'papa ?leguas', 'mcqueen', 'kick buttowski', 'motoqueiro fantasma', 'ghost rider', 'perry o ornitorrinco', 'masha e o urso',
+  'branca de neve', 'mulher aranha', 'godzilla', 'la casa d[eo]', 'sansao', 'lola bunny', 'interclasse lola', 'einstein', 'dumbo',
   // pessoas famosas (direito de imagem)
   'neymar', 'messi', 'cristiano ronaldo', 'cr7', 'ronaldinho', 'pele rei', 'mbappe', 'vini jr', 'vinicius jr', 'lebron', 'kobe',
   'bob marley', 'tupac', 'mc ', 'racionais', 'senna', 'airton senna', 'ayrton',
