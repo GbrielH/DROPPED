@@ -249,8 +249,11 @@
     root.classList.add('menu-open');
     menuBtn.setAttribute('aria-expanded', 'true');
     menuBtn.querySelector('use').setAttribute('href', '#i-close');
+    setTimeout(() => $('.menu-close', menu)?.focus({ preventScroll: true }), 60);
   });
-  menu?.addEventListener('click', (e) => { if (e.target.closest('a')) closeMenu(); });
+  menu?.addEventListener('click', (e) => { if (e.target.closest('a, .menu-close, [data-open-bag]')) closeMenu(); });
+  // se a janela crescer até o tamanho de computador, o menu do celular fecha
+  matchMedia('(min-width: 901px)').addEventListener?.('change', (e) => { if (e.matches) closeMenu(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 
   /* ------------------------------------------------------------------ aparecer ao rolar */

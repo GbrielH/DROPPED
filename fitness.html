@@ -56,17 +56,32 @@
     </div>
   </header>
 
-  <div class="menu" id="menu">
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+    <svg class="menu-mark" viewBox="0 -0.3 539.4 190.2" aria-hidden="true"><use href="#dd-sym"/></svg>
+    <div class="menu-top">
+      <a class="menu-brand" href="index.html" aria-label="Dropped — início">
+        <svg class="brand-dd" viewBox="0 -0.3 539.4 190.2" aria-hidden="true"><use href="#dd-sym"/></svg>
+        <svg class="brand-word" viewBox="103 177 334 61" aria-hidden="true"><use href="#dd-word"/></svg>
+      </a>
+      <button class="menu-close" type="button" aria-label="Fechar menu"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="menu-stripe" aria-hidden="true"></div>
     <nav aria-label="Menu">
-      <a href="index.html">Início</a>
-      <a href="catalogo.html">Catálogo</a>
-      <a href="index.html#produtos">Produtos</a>
-      <a href="fitness.html">Fitness</a>
-      <a href="index.html#categorias">Categorias</a>
-      <a href="index.html#como-funciona">Como funciona</a>
-      <a href="#contato">Contato</a>
+      <ul>
+        <li><a href="index.html"><b>01</b><span>Início</span><svg class="ico"><use href="#i-arrow"/></svg></a></li>
+        <li><a href="catalogo.html"><b>02</b><span>Catálogo</span><svg class="ico"><use href="#i-arrow"/></svg></a></li>
+        <li><a href="index.html#produtos"><b>03</b><span>Produtos</span><svg class="ico"><use href="#i-arrow"/></svg></a></li>
+        <li><a href="fitness.html" aria-current="page"><b>04</b><span>Fitness</span><svg class="ico"><use href="#i-arrow"/></svg></a></li>
+        <li><a href="index.html#categorias"><b>05</b><span>Categorias</span><svg class="ico"><use href="#i-arrow"/></svg></a></li>
+        <li><a href="index.html#como-funciona"><b>06</b><span>Como funciona</span><svg class="ico"><use href="#i-arrow"/></svg></a></li>
+        <li><a href="#contato"><b>07</b><span>Contato</span><svg class="ico"><use href="#i-arrow"/></svg></a></li>
+      </ul>
     </nav>
-    <p>Dropped · camisas personalizadas</p>
+    <div class="menu-foot">
+      <a class="btn btn-yellow js-whatsapp" href="https://wa.me/5511940467156"><svg class="ico"><use href="#i-wa"/></svg> Falar no WhatsApp</a>
+      <button class="btn btn-ghost menu-bag" type="button" data-open-bag><svg class="ico"><use href="#i-bag"/></svg> Sacola <span class="bag-count js-bag-count">0</span></button>
+      <p>(11) 94046-7156 · Camisas personalizadas</p>
+    </div>
   </div>
 
   <main id="conteudo">
