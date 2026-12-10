@@ -677,6 +677,29 @@
   }
 
   renderBag();
+  /* ================================================================== TECIDOS */
+  const fabGrid = $('#fab-grid');
+  if (fabGrid) {
+    const fabrics = Array.isArray(window.DROPPED_TECIDOS) ? window.DROPPED_TECIDOS : [];
+    if (!fabrics.length) $('#tecidos')?.remove();
+    fabrics.forEach((t, i) => {
+      const media = el('div', { class: `fab-media${t.foto ? '' : ' fab-soon'}` });
+      if (t.foto) {
+        const img = el('img', { src: t.foto, alt: `Tecido ${t.nome}`, loading: 'lazy', decoding: 'async' });
+        img.addEventListener('error', () => { img.remove(); media.classList.add('fab-soon'); media.append(el('span', {}, 'Foto em breve')); }, { once: true });
+        media.append(img);
+      } else media.append(el('span', {}, 'Foto em breve'));
+      fabGrid.append(el('article', { class: 'fab reveal', style: `--d:${(i % 3) * 0.08}s` },
+        media,
+        el('div', { class: 'fab-body' },
+          t.categoria ? el('p', { class: 'fab-cat' }, t.categoria) : null,
+          el('h3', {}, t.nome),
+          el('p', { class: 'fab-desc' }, t.descricao || ''),
+          el('a', { class: 'prod-link', href: waUrl(`Olá! Vim pelo site da Dropped e quero saber mais sobre o tecido ${t.nome}.`), target: '_blank', rel: 'noopener' }, 'Tirar dúvida ', icon('i-wa')))));
+    });
+    watch($$('.fab', fabGrid));
+  }
+
   /* ================================================================== DROPPED FITNESS */
   const fitGrid = $('#fit-grid');
   if (fitGrid) {
