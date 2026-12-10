@@ -262,12 +262,88 @@
   watch($$('.reveal, .foot-word, .receipt-clip'));
 
   /* ------------------------------------------------------------------ intro */
+  // A marca se forma com linhas: traços chegam das bordas da tela, encontram a logo,
+  // percorrem o contorno de cada letra e no fim a logo se preenche.
+  function drawIntro(box) {
+    if (!box.animate) throw new Error('sem Web Animations');
+    const stages = $$('.intro-stage', box);
+    const W = innerWidth, H = innerHeight;
+    const ns = 'http://www.w3.org/2000/svg';
+    const ease = 'cubic-bezier(.65, 0, .35, 1)';
+
+    // espessura do traço em px de tela, convertida para a escala de cada desenho
+    stages.forEach((st) => $$('.intro-logo svg', st).forEach((svg) => {
+      const vb = svg.viewBox.baseVal;
+      $('.trace', svg).style.strokeWidth = (2 * vb.width / svg.getBoundingClientRect().width).toFixed(3);
+    }));
+
+    // linhas das bordas: terminam em pontos do contorno da logo
+    const traces = $$('.trace path', stages[0]);
+    const cx = W / 2, cy = H / 2, R = Math.hypot(W, H) * 0.62;
+    const N = W < 640 ? 12 : 18;
+    const lines = [];
+    for (let i = 0; i < N; i++) {
+      const tp = traces[Math.floor((i + 0.5) * traces.length / N)];
+      const pt = tp.getPointAtLength(tp.getTotalLength() * Math.random());
+      const end = new DOMPoint(pt.x, pt.y).matrixTransform(tp.getScreenCTM());
+      const ang = (i / N) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+      const sx = cx + Math.cos(ang) * R, sy = cy + Math.sin(ang) * R;
+      const dx = end.x - sx, dy = end.y - sy, len = Math.hypot(dx, dy);
+      const px = -dy / len, py = dx / len, bend = (i % 2 ? 1 : -1) * len * (0.28 + Math.random() * 0.18);
+      const c1 = [sx + dx * 0.3 + px * bend, sy + dy * 0.3 + py * bend];
+      const c2 = [sx + dx * 0.72 - px * bend * 0.7, sy + dy * 0.72 - py * bend * 0.7];
+      const f = (n) => n.toFixed(1);
+      lines.push({ d: `M${f(sx)} ${f(sy)} C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(end.x)} ${f(end.y)}`, color: i % 3 ? 'var(--yellow)' : 'var(--paper)' });
+    }
+
+    stages.forEach((st) => {
+      const svg = $('.intro-lines', st);
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      lines.forEach((ln, i) => {
+        const p = document.createElementNS(ns, 'path');
+        p.setAttribute('d', ln.d);
+        p.style.stroke = ln.color;
+        svg.append(p);
+        const L = p.getTotalLength(), seg = Math.min(L * 0.42, 320);
+        p.style.strokeDasharray = `${seg} ${L + seg}`;
+        p.animate([{ strokeDashoffset: seg }, { strokeDashoffset: -L }],
+          { duration: 820, delay: 40 + i * 26, easing: 'cubic-bezier(.5, 0, .25, 1)', fill: 'both' });
+      });
+
+      // contorno de cada letra: o traço desenha e um "cometa" corre na frente
+      const keys = ['dd-l', 'dd-r', 'w-1', 'w-2', 'w-3', 'w-4', 'w-5', 'w-6', 'w-7'];
+      $$('.trace path', st).forEach((p) => {
+        const k = keys.indexOf(p.dataset.k), j = Number(p.dataset.i);
+        const start = k < 2 ? 430 + j * 55 : 640 + (k - 2) * 75 + j * 45;
+        const L = p.getTotalLength();
+        const dir = (k + j) % 2 ? -1 : 1;
+        p.style.opacity = '1';
+        p.style.strokeDasharray = `${L} ${L}`;
+        p.animate([{ strokeDashoffset: dir * L }, { strokeDashoffset: 0 }], { duration: 980, delay: start, easing: ease, fill: 'both' });
+        const comet = p.cloneNode();
+        comet.classList.add('comet');
+        const seg = L * 0.2;
+        comet.style.strokeDasharray = `${seg} ${L + seg}`;
+        p.after(comet);
+        comet.animate([{ strokeDashoffset: seg }, { strokeDashoffset: -L }], { duration: 1080, delay: start, easing: ease, fill: 'both' });
+      });
+
+      // a logo se preenche e os traços somem
+      $$('.ink', st).forEach((g) => g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: 1560, easing: 'ease-out', fill: 'both' }));
+      $$('.trace', st).forEach((g) => g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: 1760, fill: 'forwards' }));
+      $('.intro-logo', st).animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)', offset: 0.35 }, { transform: 'scale(1)' }],
+        { duration: 520, delay: 1560, easing: 'ease-out' });
+    });
+  }
+
+
   const ready = () => root.classList.add('ready');
   const intro = $('#intro');
   if (intro && root.classList.contains('intro-on')) {
     try { sessionStorage.setItem('dr-drop', '1'); } catch { /* sem sessionStorage */ }
     let finished = false;
-    const readyTimer = setTimeout(ready, 1600);
+    try { drawIntro(intro); } catch (err) { root.classList.remove('intro-js'); }
+    const readyTimer = setTimeout(ready, 2300);
     const finish = () => {
       if (finished) return;
       finished = true;
@@ -338,14 +414,25 @@
     addBtn.dataset.on = 'Na sacola';
     addBtn.dataset.off = 'Sacola';
 
+    let dropToken = 0;
     const paintDrop = (idx, animate) => {
       const m = catalog[idx];
       const name = displayName(m.name);
       const img = el('img', { src: m.image, alt: name, decoding: 'async', width: 600, height: 600 });
+      const token = ++dropToken;
       const swap = () => {
+        if (token !== dropToken) return; // outra arte já foi pedida depois desta
+        // nunca deixa mais de uma arte saindo: as anteriores somem na hora
+        $$('img.out', media).forEach((o) => o.remove());
         const old = $$('img', media);
         if (animate && !reduced) {
-          old.forEach((o) => { o.classList.add('out'); o.addEventListener('animationend', () => o.remove(), { once: true }); });
+          old.forEach((o) => {
+            o.classList.remove('in');
+            o.classList.add('out');
+            const kill = () => o.remove();
+            o.addEventListener('animationend', kill, { once: true });
+            setTimeout(kill, 500);
+          });
           img.classList.add('in');
         } else old.forEach((o) => o.remove());
         media.append(img);

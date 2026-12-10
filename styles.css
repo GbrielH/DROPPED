@@ -126,55 +126,38 @@ button { cursor: pointer; }
 .intro { display: none; }
 .intro-on .intro {
   display: block; position: fixed; inset: 0; z-index: 1000; cursor: pointer;
-  animation: intro-failsafe 0s linear 4.5s forwards;
+  animation: intro-failsafe 0s linear 5.5s forwards;
 }
 @keyframes intro-failsafe { to { visibility: hidden; pointer-events: none; } }
 .intro-half { position: absolute; inset: 0; overflow: hidden; background: var(--ink) var(--grain); will-change: transform; }
-.intro-l { clip-path: inset(0 calc(50% - 1px) 0 0); animation: door-l .85s var(--ease-io) 1.67s forwards; }
-.intro-r { clip-path: inset(0 0 0 50%); animation: door-r .85s var(--ease-io) 1.67s forwards; }
+.intro-l { clip-path: inset(0 calc(50% - 1px) 0 0); animation: door-l .85s var(--ease-io) 2.5s forwards; }
+.intro-r { clip-path: inset(0 0 0 50%); animation: door-r .85s var(--ease-io) 2.5s forwards; }
 @keyframes door-l { to { transform: translateX(-51%); } }
 @keyframes door-r { to { transform: translateX(51%); } }
 .intro.leave .intro-l { animation: door-l .55s var(--ease-io) forwards; }
 .intro.leave .intro-r { animation: door-r .55s var(--ease-io) forwards; }
-.intro-stage { position: absolute; inset: 0; display: grid; place-items: center; color: var(--paper); animation: shake .45s linear .58s; }
-@keyframes shake {
-  0%, 100% { transform: none; }
-  12% { transform: translate(-9px, 7px); } 24% { transform: translate(8px, -6px); } 36% { transform: translate(-7px, -4px); }
-  48% { transform: translate(6px, 5px); } 60% { transform: translate(-4px, 3px); } 72% { transform: translate(3px, -2px); } 86% { transform: translate(-1px, 1px); }
-}
+.intro-stage { position: absolute; inset: 0; display: grid; place-items: center; color: var(--paper); }
+/* linhas que chegam das bordas (geradas pelo app.js) */
+.intro-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 6px rgba(255, 214, 10, .55)); }
+.intro-lines path { fill: none; stroke-width: 2.2; stroke-linecap: round; }
 .intro-logo { position: relative; width: min(78vw, 760px); display: grid; justify-items: center; gap: min(3vh, 26px); }
-.intro-dd {
-  width: 100%; height: auto; overflow: visible; color: var(--yellow);
-  transform: translateY(-130vh); transform-origin: 50% 100%;
-  animation: slam .46s cubic-bezier(.6, 0, 1, .6) .2s forwards;
-}
-@keyframes slam {
-  0% { transform: translateY(-130vh) scaleY(1.18); }
-  82% { transform: translateY(0) scaleY(1.1); }
-  90% { transform: translateY(0) scale(1.05, .86); }
-  100% { transform: none; }
-}
+.intro-dd { width: 100%; height: auto; overflow: visible; color: var(--yellow); }
 .intro-word { width: 64%; height: auto; overflow: visible; color: var(--paper); }
-.intro-word use { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: stamp .28s cubic-bezier(.2, 1.5, .4, 1) forwards; }
-.intro-word use:nth-child(1) { animation-delay: 0.74s; }
-.intro-word use:nth-child(2) { animation-delay: 0.79s; }
-.intro-word use:nth-child(3) { animation-delay: 0.84s; }
-.intro-word use:nth-child(4) { animation-delay: 0.89s; }
-.intro-word use:nth-child(5) { animation-delay: 0.94s; }
-.intro-word use:nth-child(6) { animation-delay: 0.99s; }
-.intro-word use:nth-child(7) { animation-delay: 1.04s; }
-@keyframes stamp { 0% { opacity: 0; transform: translateY(-40%) scale(1.7) rotate(-8deg); } 100% { opacity: 1; transform: none; } }
+.intro .trace path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.intro .trace path.comet { stroke-width: 3.2; filter: drop-shadow(0 0 4px currentColor); }
+/* sem JavaScript, a logo aparece pronta */
+.intro-js .intro .ink { opacity: 0; }
 .intro-ring {
-  position: absolute; left: 50%; top: 36%; width: 26vmin; aspect-ratio: 1; border-radius: 50%;
+  position: absolute; left: 50%; top: 40%; width: 26vmin; aspect-ratio: 1; border-radius: 50%;
   border: 3px solid var(--yellow); opacity: 0; transform: translate(-50%, -50%) scale(.2);
-  animation: ring .8s var(--ease) .58s;
+  animation: ring .9s var(--ease) 1.6s;
 }
-.intro-ring.r2 { animation-delay: .68s; border-width: 1px; }
+.intro-ring.r2 { animation-delay: 1.72s; border-width: 1px; }
 @keyframes ring { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.2); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(5); } }
 .intro-crack {
   position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px;
   background: var(--yellow); box-shadow: 0 0 18px 2px rgba(255, 214, 10, .7);
-  transform: scaleY(0); animation: crack .34s cubic-bezier(.3, .7, .3, 1) 1.27s forwards;
+  transform: scaleY(0); animation: crack .34s cubic-bezier(.3, .7, .3, 1) 2.12s forwards;
 }
 @keyframes crack { to { transform: scaleY(1); } }
 @keyframes fade-in { to { opacity: 1; } }
@@ -257,6 +240,9 @@ button { cursor: pointer; }
   margin: 0 0 28px;
   font: 400 clamp(54px, 8.6vw, 134px)/.86 var(--f-display); letter-spacing: -.005em; text-transform: uppercase;
 }
+/* o título acompanha a largura da coluna (nunca quebra "A marca que" em duas linhas) */
+.hero-copy { container-type: inline-size; }
+@supports (font-size: 1cqi) { .hero-title { font-size: min(clamp(54px, 8.6vw, 134px), 19.4cqi); } }
 .ht-line { display: block; overflow: hidden; padding-bottom: .04em; }
 .ht-line > span { display: inline-block; }
 .ht-goth { padding: .06em 0 .08em; }
@@ -273,8 +259,9 @@ button { cursor: pointer; }
   content: counter(st); flex: none; display: grid; place-items: center; width: 26px; height: 26px;
   background: var(--yellow); border: 2px solid var(--ink); font: 400 14px/1 var(--f-display); color: var(--ink);
 }
-.hero-lead .hero-end { margin: 0; font-weight: 700; color: var(--ink); }
-.ht-gem { display: inline-block; font-style: normal; font-size: .42em; vertical-align: .55em; margin-left: .05em; }
+.hero-lead .hero-end { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-weight: 700; color: var(--ink); }
+.brand-tag { display: inline-flex; align-items: center; padding: 6px 12px 7px; background: var(--ink); color: var(--yellow); box-shadow: 3px 3px 0 var(--yellow); transform: rotate(-2deg); }
+.brand-tag svg { display: block; width: 92px; height: auto; }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 16px 18px; }
 .hero-stats { display: flex; flex-wrap: wrap; gap: 0; margin: 44px 0 0; padding: 0; border-top: 2px solid var(--ink); max-width: 560px; }
 .hero-stats div { flex: 1; min-width: 120px; padding: 14px 16px 0 0; }
@@ -329,7 +316,7 @@ button { cursor: pointer; }
 .tag-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 .tag-media img.out { animation: slot-out .45s var(--ease-io) forwards; }
 .tag-media img.in { animation: slot-in .55s cubic-bezier(.3, 1.4, .5, 1) both; }
-@keyframes slot-out { to { transform: translateY(105%); filter: blur(2px); } }
+@keyframes slot-out { to { transform: translateY(105%); filter: blur(2px); opacity: .3; } }
 @keyframes slot-in { from { transform: translateY(-105%); filter: blur(2px); } to { transform: none; filter: none; } }
 .tag-body { padding: 14px 2px 0; min-height: 118px; }
 .tag-code { margin: 0 0 6px; display: flex; justify-content: space-between; font: 600 12px/1 var(--f-mono); letter-spacing: .06em; color: var(--mute); }
@@ -827,3 +814,21 @@ dialog::backdrop { background: rgba(12, 12, 12, .55); -webkit-backdrop-filter: b
   .fit-title span { letter-spacing: .3em; padding-left: .3em; }
 }
 @media (prefers-reduced-motion: reduce) { .fit-strip-in { animation: none; } }
+
+/* emojis desenhados (aparecem iguais em qualquer aparelho) */
+.emo { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.22em; }
+.emo + .emo { margin-left: .1em; }
+/* diamante 3D do título */
+.ht-gem { display: inline-block; width: .7em; height: .64em; margin-left: .06em; vertical-align: .02em; perspective: 300px; }
+.ht-gem svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 55%;
+  filter: drop-shadow(.05em .06em 0 #0c0c0c); animation: gem-turn 5.2s ease-in-out infinite; }
+@keyframes gem-turn {
+  0%, 100% { transform: rotateY(-32deg) rotateZ(-5deg) translateY(0); }
+  50% { transform: rotateY(32deg) rotateZ(5deg) translateY(-9%); }
+}
+.gem-shine { animation: gem-shine 3.6s ease-in-out infinite; }
+@keyframes gem-shine { 0%, 45% { transform: skewX(-20deg) translateX(0); } 80%, 100% { transform: skewX(-20deg) translateX(190px); } }
+.gem-spark { transform-box: fill-box; transform-origin: center; animation: spark 2.4s ease-in-out infinite; }
+.gem-spark.s2 { animation-delay: 1.2s; }
+@keyframes spark { 0%, 100% { transform: scale(.2) rotate(0); opacity: 0; } 40%, 60% { transform: scale(1) rotate(45deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ht-gem svg, .gem-shine, .gem-spark { animation: none; } }
