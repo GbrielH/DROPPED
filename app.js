@@ -4,7 +4,8 @@
 
   const config = window.DROPPED_CONFIG || {};
   const catalog = Array.isArray(window.DROPPED_CATALOG) ? window.DROPPED_CATALOG : [];
-  const byId = new Map(catalog.map((m) => [String(m.id), m]));
+  const fitness = (Array.isArray(window.DROPPED_FITNESS) ? window.DROPPED_FITNESS : []).map((m) => ({ ...m, fonte: 'fitness' }));
+  const byId = new Map([...catalog, ...fitness].map((m) => [String(m.id), m]));
   const phone = String(config.whatsapp || '').replace(/\D/g, '');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const root = document.documentElement;
@@ -57,7 +58,7 @@
   }
   const code = (item) => `DR-${item.id}`;
   const firstCategory = (item) => (item.categories || [])[0] || 'Arte';
-  const modelUrl = (item) => `catalogo.html?modelo=${encodeURIComponent(item.id)}`;
+  const modelUrl = (item) => (item.fonte === 'fitness' ? item.image : `catalogo.html?modelo=${encodeURIComponent(item.id)}`);
 
   // categorias com contagem, na ordem do site
   const catCounts = new Map();
@@ -73,9 +74,11 @@
     custom: 'Olá! Vim pelo site da Dropped e quero criar uma arte exclusiva pra minha turma.',
   };
   const waUrl = (text = MSG.geral) => `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
-  const modelMessage = (item) => `Olá! Vi a arte "${displayName(item.name)}" (${code(item)}) no site da Dropped e quero um orçamento.`;
+  const modelMessage = (item) => (item.fonte === 'fitness'
+    ? `Olá! Vi a peça "${displayName(item.name)}" (${code(item)}) da linha Dropped Fitness e quero um orçamento.`
+    : `Olá! Vi a arte "${displayName(item.name)}" (${code(item)}) no site da Dropped e quero um orçamento.`);
 
-  $$('.js-whatsapp').forEach((a) => { a.href = waUrl(MSG[a.dataset.msg] || MSG.geral); a.target = '_blank'; a.rel = 'noopener'; });
+  $$('.js-whatsapp').forEach((a) => { a.href = waUrl(a.dataset.text || MSG[a.dataset.msg] || MSG.geral); a.target = '_blank'; a.rel = 'noopener'; });
   $$('.js-total').forEach((n) => { n.textContent = fmt(catalog.length); });
   $$('.js-cat-total').forEach((n) => { n.textContent = fmt(categories.length); });
   $$('.js-year').forEach((n) => { n.textContent = new Date().getFullYear(); });
@@ -113,7 +116,7 @@
     const lines = items.map((m, i) => `${i + 1}. ${code(m)} — ${displayName(m.name)}`);
     const note = (bagNote?.value || '').trim();
     return [
-      `Olá! Vim pelo site da Dropped e quero um orçamento ${items.length > 1 ? 'destas artes' : 'desta arte'}:`,
+      `Olá! Vim pelo site da Dropped e quero um orçamento ${items.length > 1 ? 'destes itens' : 'deste item'}:`,
       '',
       ...lines,
       ...(note ? ['', `Detalhes: ${note}`] : []),
@@ -264,7 +267,7 @@
   if (intro && root.classList.contains('intro-on')) {
     try { sessionStorage.setItem('dr-drop', '1'); } catch { /* sem sessionStorage */ }
     let finished = false;
-    const readyTimer = setTimeout(ready, 2400);
+    const readyTimer = setTimeout(ready, 1600);
     const finish = () => {
       if (finished) return;
       finished = true;
@@ -301,7 +304,7 @@
     const show = () => img.classList.add('ok');
     img.addEventListener('load', show, { once: true });
     img.addEventListener('error', show, { once: true });
-    const media = el('a', { class: 'card-media', href: modelUrl(item), 'aria-label': `Ver ${name}` }, img, el('span', { class: 'card-code' }, code(item)));
+    const media = el('a', { class: 'card-media', href: modelUrl(item), 'aria-label': `Ver ${name}`, target: item.fonte === 'fitness' ? '_blank' : null }, img, el('span', { class: 'card-code' }, code(item)));
     if (isNew) media.append(el('span', { class: 'card-new' }, 'Novo'));
     if (onOpen) {
       media.addEventListener('click', (e) => {
@@ -589,4 +592,43 @@
   }
 
   renderBag();
+  /* ================================================================== DROPPED FITNESS */
+  const fitGrid = $('#fit-grid');
+  if (fitGrid) {
+    const PIECES = ['Cropped', 'Legging', 'Short saia', 'Shortinho', 'Regata', 'Camiseta'];
+    const status = $('#fit-status');
+    if (!fitness.length) {
+      // coleção ainda sem fotos: mostra as peças que vêm por aí
+      const soon = $('#fit-soon');
+      soon.hidden = false;
+      fitGrid.hidden = true;
+      if (status) status.textContent = 'Coleção chegando';
+      PIECES.forEach((p, i) => {
+        soon.append(el('li', { class: 'fit-piece reveal', style: `--d:${i * 0.06}s` },
+          el('span', { class: 'fit-piece-n' }, String(i + 1).padStart(2, '0')),
+          el('h3', {}, p),
+          el('p', {}, 'Em breve'),
+          el('a', { class: 'prod-link', href: waUrl(`Olá! Vim pelo site e quero saber do ${p.toLowerCase()} da linha Dropped Fitness.`), target: '_blank', rel: 'noopener' }, 'Quero ', icon('i-wa'))));
+      });
+      watch($$('.reveal', soon));
+    } else {
+      const counts = new Map();
+      fitness.forEach((m) => (m.categories || []).forEach((c) => counts.set(c, (counts.get(c) || 0) + 1)));
+      const cats = [...PIECES.filter((c) => counts.has(c)), ...[...counts.keys()].filter((c) => !PIECES.includes(c))];
+      let current = '';
+      const chipsEl = $('#fit-chips');
+      const paint = () => {
+        const list = current ? fitness.filter((m) => (m.categories || []).includes(current)) : fitness;
+        fitGrid.replaceChildren(...list.map((m, i) => card(m, { index: i })));
+        if (status) status.textContent = `${fmt(list.length)} ${list.length === 1 ? 'peça' : 'peças'}`;
+        $$('.chip', chipsEl).forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.cat === current)));
+      };
+      if (cats.length > 1) {
+        chipsEl.hidden = false;
+        chipsEl.append(...[['', 'Todas', fitness.length], ...cats.map((c) => [c, c, counts.get(c)])].map(([cat, label, n]) =>
+          el('button', { class: 'chip', type: 'button', dataset: { cat }, onclick: () => { current = cat; paint(); } }, label, ' ', el('small', {}, n))));
+      }
+      paint();
+    }
+  }
 })();
