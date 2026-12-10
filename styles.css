@@ -610,6 +610,7 @@ button { cursor: pointer; }
 .foot-word.in use:nth-child(5) { transition-delay: .24s; }
 .foot-word.in use:nth-child(6) { transition-delay: .3s; }
 .foot-word.in use:nth-child(7) { transition-delay: .36s; }
+.foot-dev b { color: var(--yellow); font-weight: 800; }
 .foot-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-top: 26px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .16); font: 600 11.5px/1.5 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
 
 /* =========================================================================
