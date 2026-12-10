@@ -718,4 +718,111 @@
       paint();
     }
   }
+  /* ------------------------------------------------------------------ diamante 3D */
+  // Um diamante de corte brilhante (mesa, coroa, cintura e pavilhão) girando devagar.
+  // Cada faceta é iluminada conforme gira, como um objeto 3D de verdade.
+  (function gems() {
+    const canvases = $$('canvas.gem3d');
+    if (!canvases.length) return;
+    const N = 8, V = [], F = [];
+    const TOP = 0.42, GY = 0.1, GY2 = 0.02, RT = 0.55, CUL = -1.05;
+    for (let k = 0; k < N; k++) { const a = (k / N) * Math.PI * 2; V.push([RT * Math.cos(a), TOP, RT * Math.sin(a)]); }
+    for (let i = 0; i < 2 * N; i++) { const a = (i / (2 * N)) * Math.PI * 2; V.push([Math.cos(a), GY, Math.sin(a)]); }
+    for (let i = 0; i < 2 * N; i++) { const a = (i / (2 * N)) * Math.PI * 2; V.push([Math.cos(a), GY2, Math.sin(a)]); }
+    const C = V.length; V.push([0, CUL, 0]);
+    const T = (k) => k % N, G = (i) => N + (i % (2 * N)), H = (i) => 3 * N + (i % (2 * N));
+    F.push([...Array(N).keys()]); // mesa
+    for (let k = 0; k < N; k++) { // coroa
+      F.push([T(k), G(2 * k), G(2 * k + 1)]);
+      F.push([T(k), G(2 * k + 1), T(k + 1)]);
+      F.push([T(k + 1), G(2 * k + 1), G(2 * k + 2)]);
+    }
+    for (let i = 0; i < 2 * N; i++) F.push([G(i), H(i), H(i + 1), G(i + 1)]); // cintura
+    for (let i = 0; i < 2 * N; i++) F.push([H(i), C, H(i + 1)]); // pavilhão
+    const CY = (TOP + CUL) / 2;
+    const L = norm3([-0.45, 0.75, 0.6]), HV = norm3([L[0], L[1], L[2] + 1]);
+    function norm3(v) { const l = Math.hypot(...v); return v.map((x) => x / l); }
+
+    const items = canvases.map((cv) => ({ cv, ctx: cv.getContext('2d'), visible: true }));
+    const size = () => items.forEach((it) => {
+      const r = it.cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      it.cv.width = Math.max(1, Math.round(r.width * dpr));
+      it.cv.height = Math.max(1, Math.round(r.height * dpr));
+    });
+
+    function draw(it, ang) {
+      const { cv, ctx } = it, w = cv.width, h = cv.height;
+      ctx.clearRect(0, 0, w, h);
+      const s = Math.min(w / 2.3, h / 1.75), ox = w / 2 - s * 0.04, oy = h / 2 - s * 0.02;
+      const cy = Math.cos(ang), sy = Math.sin(ang), tilt = 0.32, cx = Math.cos(tilt), sx = Math.sin(tilt);
+      const P = V.map(([x, y, z]) => {
+        y -= CY;
+        const x1 = x * cy + z * sy, z1 = -x * sy + z * cy; // gira no eixo vertical
+        const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx; // inclina pra mostrar a mesa
+        return [x1, y2, z2];
+      });
+      const faces = [];
+      F.forEach((f, i) => {
+        const a = P[f[0]], b = P[f[1]], c = P[f[2]];
+        const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        let n = norm3([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]);
+        const m = f.reduce((acc, k) => [acc[0] + P[k][0], acc[1] + P[k][1], acc[2] + P[k][2]], [0, 0, 0]).map((q) => q / f.length);
+        if (n[0] * m[0] + n[1] * m[1] + n[2] * m[2] < 0) n = n.map((q) => -q);
+        if (n[2] <= 0.001) return; // faceta de costas
+        const lam = Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]);
+        const spec = Math.pow(Math.max(0, n[0] * HV[0] + n[1] * HV[1] + n[2] * HV[2]), 24);
+        const fire = 0.5 + 0.5 * Math.sin(ang * 3 + i * 1.7); // reflexos internos que piscam ao girar
+        const pav = i >= F.length - 2 * N;
+        const light = Math.min(96, (pav ? 30 : 42) + lam * 30 + spec * 38 + fire * (pav ? 22 : 10));
+        const hue = 192 + n[0] * 18 + (pav ? 8 : 0);
+        faces.push({ f, z: m[2], fill: `hsl(${hue.toFixed(0)} ${pav ? 88 : 80}% ${light.toFixed(1)}%)` });
+      });
+      faces.sort((p, q) => p.z - q.z);
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#0c0c0c';
+      faces.forEach(({ f, fill }) => {
+        ctx.beginPath();
+        f.forEach((k, j) => { const x = ox + P[k][0] * s, y = oy - P[k][1] * s; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.lineWidth = Math.max(1, s * 0.022);
+        ctx.globalAlpha = 0.55;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      });
+      // contorno da silhueta mais grosso, no estilo do site
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-over';
+      ctx.lineWidth = Math.max(2, s * 0.09);
+      ctx.strokeStyle = '#0c0c0c';
+      faces.forEach(({ f }) => {
+        ctx.beginPath();
+        f.forEach((k, j) => { const x = ox + P[k][0] * s, y = oy - P[k][1] * s; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        ctx.closePath();
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    size();
+    addEventListener('resize', size);
+    if ('IntersectionObserver' in window) {
+      const vis = new IntersectionObserver((es) => es.forEach((e) => {
+        const it = items.find((x) => x.cv === e.target); if (it) it.visible = e.isIntersecting;
+      }));
+      items.forEach((it) => vis.observe(it.cv));
+    }
+    const SPEED = (Math.PI * 2) / 10000; // uma volta a cada 10 s
+    if (reduced) { items.forEach((it) => draw(it, 0.5)); return; }
+    const loop = (t) => {
+      items.forEach((it) => {
+        if (!it.visible || !it.cv.isConnected) return;
+        if (!it.cv.width || it.cv.width < 2) size();
+        draw(it, t * SPEED);
+      });
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  })();
 })();
