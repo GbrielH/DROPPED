@@ -831,6 +831,10 @@
         const img = el('img', { src: t.foto, alt: `Tecido ${t.nome}`, loading: 'lazy', decoding: 'async' });
         img.addEventListener('error', () => { img.remove(); media.classList.add('fab-soon'); media.append(el('span', {}, 'Foto em breve')); }, { once: true });
         media.append(img);
+        if (t.foto2) {
+          media.classList.add('has-2');
+          media.append(el('img', { class: 'fab-alt', src: t.foto2, alt: '', loading: 'lazy', decoding: 'async' }));
+        }
       } else media.append(el('span', {}, 'Foto em breve'));
       fabGrid.append(el('article', { class: 'fab reveal', style: `--d:${(i % 3) * 0.08}s` },
         media,
@@ -838,6 +842,7 @@
           t.categoria ? el('p', { class: 'fab-cat' }, t.categoria) : null,
           el('h3', {}, t.nome),
           el('p', { class: 'fab-desc' }, t.descricao || ''),
+          t.aviso ? el('p', { class: 'fab-note' }, t.aviso) : null,
           el('a', { class: 'prod-link', href: waUrl(`Olá! Vim pelo site da Dropped e quero saber mais sobre o tecido ${t.nome}.`), target: '_blank', rel: 'noopener' }, 'Tirar dúvida ', icon('i-wa')))));
     });
     watch($$('.fab', fabGrid));

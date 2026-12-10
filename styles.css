@@ -986,3 +986,7 @@ dialog::backdrop { background: rgba(12, 12, 12, .55); -webkit-backdrop-filter: b
   .find-btn, .menu-btn { width: 40px; height: 40px; }
   .bag-btn { height: 40px; padding: 0 8px; gap: 6px; }
 }
+
+.fab-media .fab-alt { position: absolute; inset: 0; opacity: 0; transition: opacity .45s ease, transform .6s var(--ease); }
+.fab:hover .fab-media.has-2 .fab-alt { opacity: 1; }
+.fab-note { justify-self: start; margin: 0; padding: 5px 8px; border: 1.5px dashed var(--ink); font: 700 10.5px/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; }
