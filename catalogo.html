@@ -49,6 +49,9 @@
         <a href="index.html#como-funciona">Como funciona</a>
         <a href="#contato">Contato</a>
       </nav>
+      <button class="find-btn" type="button" data-open-find aria-label="Buscar peças, artes e tecidos" title="Buscar">
+        <svg class="ico"><use href="#i-search"/></svg><span>Buscar</span>
+      </button>
       <button class="bag-btn" type="button" data-open-bag aria-label="Abrir sacola">
         <svg class="ico"><use href="#i-bag"/></svg><span>Sacola</span><span class="bag-count js-bag-count">0</span>
       </button>
@@ -66,6 +69,7 @@
       <button class="menu-close" type="button" aria-label="Fechar menu"><svg class="ico"><use href="#i-close"/></svg></button>
     </div>
     <div class="menu-stripe" aria-hidden="true"></div>
+    <button class="menu-find" type="button" data-open-find><svg class="ico"><use href="#i-search"/></svg><span>Buscar peças, artes e tecidos…</span></button>
     <nav aria-label="Menu">
       <ul>
         <li><a href="index.html"><b>01</b><span>Início</span><svg class="ico"><use href="#i-arrow"/></svg></a></li>
@@ -225,6 +229,7 @@
   <script src="config.js"></script>
   <script src="catalog-data.js"></script>
   <script src="fitness-data.js"></script>
+  <script src="tecidos-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -11,6 +11,7 @@ Tudo que muda com frequência fica em **`config.js`**:
 - `whatsapp`: número com DDI + DDD, só dígitos (ex.: `'5511999999999'`). Enquanto estiver vazio, os botões do WhatsApp abrem para a pessoa escolher o contato.
 - `instagram`: usuário do Instagram, sem o @. Vazio = o link não aparece.
 - `catalogPageSize`: quantas artes o catálogo mostra por vez.
+- `contagemAcessos`: código do painel do [GoatCounter](https://www.goatcounter.com) (ex.: `'dropped'` para `dropped.goatcounter.com`). Liga a contagem de visitas por dia, semana e mês, e também conta os cliques no WhatsApp e as buscas feitas no site. Vazio = contagem desligada. Não usa cookies.
 
 ## Arquivos
 
@@ -19,6 +20,8 @@ Tudo que muda com frequência fica em **`config.js`**:
 - `styles.css` — visual do site.
 - `app.js` — funcionamento das duas páginas (abertura, sacola, catálogo).
 - `catalog-data.js` — lista das artes (gerada, não editar à mão). Imagens em `assets/modelos/<id>/`.
+- `fitness.html` + `fitness-data.js` — linha Dropped Fitness (fotos em `assets/fitness/`).
+- `tecidos-data.js` — tecidos da página inicial (fotos em `assets/tecidos/`).
 
 ## Catálogo
 

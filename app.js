@@ -73,6 +73,25 @@
     geral: 'Olá! Vim pelo site da Dropped e quero fazer um orçamento.',
     custom: 'Olá! Vim pelo site da Dropped e quero criar uma arte exclusiva pra minha turma.',
   };
+  /* ------------------------------------------------------------------ contagem de acessos (GoatCounter) */
+  // Liga quando config.js tiver o código do painel em "contagemAcessos". Sem cookies e sem dados pessoais.
+  const statsCode = String(config.contagemAcessos || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+  if (statsCode && !/^(localhost|127\.)/.test(location.hostname)) {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.dataset.goatcounter = `https://${statsCode}.goatcounter.com/count`;
+    document.head.append(s);
+  }
+  function track(path, title) {
+    try { if (statsCode && window.goatcounter?.count) window.goatcounter.count({ path, title, event: true }); } catch { /* sem contagem */ }
+  }
+  // cada clique que abre o WhatsApp vira um evento no painel
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href*="wa.me/"]');
+    if (a) track('clique-whatsapp', 'Clique no WhatsApp');
+  }, true);
+
   const waUrl = (text = MSG.geral) => `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
   const modelMessage = (item) => (item.fonte === 'fitness'
     ? `Olá! Vi a peça "${displayName(item.name)}" (${code(item)}) da linha Dropped Fitness e quero um orçamento.`
@@ -255,6 +274,127 @@
   // se a janela crescer até o tamanho de computador, o menu do celular fecha
   matchMedia('(min-width: 901px)').addEventListener?.('change', (e) => { if (e.matches) closeMenu(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+
+  /* ================================================================== BUSCA (peças, artes e tecidos) */
+  const onHome = !!$('#produtos');
+  const PIECES = [
+    ['Camisetas', ['Camiseta manga curta', 'Camiseta manga longa', 'Camiseta gola baixa', 'Camiseta gola alta', 'Camiseta gola polo',
+      'Camiseta gola Santos', 'Camiseta gola Nike U', 'Camiseta gola Nike V', 'Camiseta gola Street', 'Camiseta gola V',
+      'Camiseta unissex', 'Camiseta infantil', 'Camiseta baby look', 'Camiseta raglan', 'Camiseta corte normal']],
+    ['Regatas', ['Regata unissex', 'Regata feminina', 'Regata basquete']],
+    ['Bermudas e shorts', ['Bermuda de moletom', 'Bermuda de tactel', 'Bermuda corte normal', 'Bermuda Muay Thai', 'Shortinho feminino', 'Calção de jogador', 'Short saia']],
+    ['Calças e agasalhos', ['Calça', 'Blusa', 'Corta-vento']],
+    ['Acessórios e divulgação', ['Faixas', 'Bandeiras', 'Wind banner']],
+    ['Moda fitness feminina', ['Cropped', 'Legging', 'Short saia fitness', 'Shortinho fitness']],
+    ['Bolsas e fardamento', ['Bolsa de fardamento', 'Bolsa jogador M', 'Bolsa jogador G', 'Porta-chuteira', 'Sacochila', 'Mochila']],
+  ].flatMap(([group, items]) => items.map((name) => ({ name, group, hay: norm(`${name} ${group}`).split(' ') })));
+  const FABRICS = (Array.isArray(window.DROPPED_TECIDOS) ? window.DROPPED_TECIDOS : [])
+    .map((t) => ({ ...t, hay: norm(`${t.nome} ${t.categoria} tecido tecidos`).split(' ') }));
+  let artHay = null; // montado só na primeira busca
+  // "regatas" acha "regata", "drag" acha "dragao"
+  const wordHit = (words, t) => words.some((w) => w.startsWith(t) || (w.length >= 4 && t.startsWith(w) && t.length - w.length <= 2));
+  const hitAll = (words, tokens) => tokens.every((t) => wordHit(words, t));
+  const SUGGEST = ['Regata', 'Dry', 'Bermuda', 'Dragão', 'Caveira', 'Terceirão', 'Futsal', 'Cropped', 'Bolsa', 'Jacquard'];
+
+  let finder = null;
+  function buildFinder() {
+    const input = el('input', { id: 'find-q', type: 'search', placeholder: 'Busque peças, artes ou tecidos…', autocomplete: 'off', enterkeyhint: 'search', 'aria-label': 'Buscar' });
+    const out = el('div', { class: 'find-out', id: 'find-out', 'aria-live': 'polite' });
+    const dlg = el('dialog', { class: 'finder', id: 'finder', 'aria-label': 'Buscar no site' },
+      el('div', { class: 'finder-in' },
+        el('div', { class: 'finder-bar' },
+          el('label', { class: 'find-field' }, icon('i-search'), input),
+          el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Fechar busca', onclick: () => dlg.close() }, icon('i-close'))),
+        out));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => root.classList.remove('find-open'));
+    let timer;
+    input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => renderFinder(input.value), 120); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || !input.value.trim()) return;
+      e.preventDefault();
+      clearTimeout(timer);
+      renderFinder(input.value);
+      const first = $('.find-all', dlg) || $('.find-out a', dlg);
+      if (first) first.click();
+    });
+    document.body.append(dlg);
+    return dlg;
+  }
+
+  function renderFinder(raw) {
+    const out = $('#find-out');
+    const q = String(raw || '').trim();
+    const tokens = norm(q).split(' ').filter(Boolean);
+    if (!tokens.length) {
+      out.replaceChildren(
+        el('p', { class: 'find-label' }, 'Sugestões'),
+        el('div', { class: 'find-chips' }, SUGGEST.map((s) => el('button', { type: 'button', class: 'find-chip', onclick: () => { $('#find-q').value = s; renderFinder(s); $('#find-q').focus(); } }, s))),
+        el('p', { class: 'find-hint' }, `Busque entre ${fmt(catalog.length)} artes, as peças que a Dropped produz e os tecidos.`));
+      return;
+    }
+    if (!artHay) artHay = catalog.map((m) => [m, norm(`${displayName(m.name)} ${(m.categories || []).join(' ')} dr ${m.id} dr${m.id}`).split(' ')]);
+    const pieces = PIECES.filter((p) => hitAll(p.hay, tokens)).slice(0, 8);
+    const fabrics = FABRICS.filter((t) => hitAll(t.hay, tokens)).slice(0, 6);
+    const arts = artHay.filter(([, h]) => hitAll(h, tokens)).map(([m]) => m);
+    const blocks = [];
+    if (pieces.length) {
+      blocks.push(el('section', { class: 'find-sec' }, el('p', { class: 'find-label' }, 'Peças'),
+        el('ul', { class: 'find-list' }, pieces.map((p) => {
+          const fit = p.group === 'Moda fitness feminina';
+          const props = fit ? { href: 'fitness.html' }
+            : { href: waUrl(`Olá! Vim pelo site da Dropped e quero um orçamento de ${p.name.toLowerCase()}.`), target: '_blank', rel: 'noopener' };
+          return el('li', {}, el('a', props,
+            el('span', {}, el('b', {}, p.name), el('small', {}, p.group)),
+            el('em', {}, fit ? 'Ver linha fitness' : 'Pedir orçamento'), icon(fit ? 'i-arrow' : 'i-wa')));
+        }))));
+    }
+    if (fabrics.length) {
+      blocks.push(el('section', { class: 'find-sec' }, el('p', { class: 'find-label' }, 'Tecidos'),
+        el('ul', { class: 'find-list' }, fabrics.map((t) => el('li', {}, el('a', { href: onHome ? '#tecidos' : 'index.html#tecidos' },
+          el('span', {}, el('b', {}, t.nome), el('small', {}, t.categoria)), el('em', {}, 'Ver tecido'), icon('i-arrow')))))));
+    }
+    if (arts.length) {
+      blocks.push(el('section', { class: 'find-sec' },
+        el('p', { class: 'find-label' }, `Artes · ${fmt(arts.length)}`),
+        el('ul', { class: 'find-arts' }, arts.slice(0, 8).map((m) => el('li', {}, el('a', { href: modelUrl(m) },
+          el('img', { src: m.image, alt: '', loading: 'lazy', decoding: 'async', width: 300, height: 300 }),
+          el('span', {}, el('b', {}, code(m)), displayName(m.name)))))),
+        el('a', { class: 'btn btn-ink btn-sm find-all', href: `catalogo.html?busca=${encodeURIComponent(q)}` },
+          arts.length > 8 ? `Ver as ${fmt(arts.length)} artes` : 'Abrir no catálogo', icon('i-arrow'))));
+    }
+    if (!blocks.length) {
+      blocks.push(el('div', { class: 'find-empty' },
+        el('p', {}, `Nada encontrado para “${q}”.`),
+        el('a', { class: 'btn btn-yellow btn-sm', href: waUrl(`Olá! Vim pelo site da Dropped e procurei por "${q}". Vocês fazem?`), target: '_blank', rel: 'noopener' }, icon('i-wa'), ' Perguntar no WhatsApp')));
+    }
+    out.replaceChildren(...blocks);
+  }
+
+  function openFinder() {
+    closeMenu();
+    finder ||= buildFinder();
+    const input = $('#find-q');
+    renderFinder(input.value);
+    if (!finder.open) finder.showModal();
+    root.classList.add('find-open');
+    input.focus();
+    input.select();
+  }
+  $$('[data-open-find]').forEach((b) => b.addEventListener('click', openFinder));
+  addEventListener('keydown', (e) => {
+    const t = document.activeElement;
+    const typing = /^(input|textarea|select)$/i.test(t?.tagName || '') || t?.isContentEditable;
+    if ((e.key === '/' && !typing && !$('#q')) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); openFinder(); }
+  });
+  // conta as buscas (quando a contagem de acessos estiver ligada) e fecha a busca ao ir para os tecidos
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('#finder a');
+    if (!a) return;
+    const q = $('#find-q')?.value.trim();
+    if (q) track(`busca/${norm(q).replace(/ /g, '-')}`, `Busca: ${q}`);
+    if (a.getAttribute('href') === '#tecidos') finder.close();
+  });
 
   /* ------------------------------------------------------------------ aparecer ao rolar */
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {

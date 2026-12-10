@@ -6,5 +6,8 @@ window.DROPPED_CONFIG = {
   // Link do Instagram (ex.: 'https://instagram.com/dropped'). Vazio = não aparece.
   instagram: '',
   // Quantas artes o catálogo mostra por vez.
-  catalogPageSize: 24
+  catalogPageSize: 24,
+  // Contagem de acessos (GoatCounter). Coloque aqui o código do painel criado em goatcounter.com
+  // (ex.: 'dropped' para dropped.goatcounter.com). Vazio = contagem desligada.
+  contagemAcessos: ''
 };
