@@ -331,8 +331,6 @@
       // a logo se preenche e os traços somem
       $$('.ink', st).forEach((g) => g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: 1560, easing: 'ease-out', fill: 'both' }));
       $$('.trace', st).forEach((g) => g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: 1760, fill: 'forwards' }));
-      $('.intro-logo', st).animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)', offset: 0.35 }, { transform: 'scale(1)' }],
-        { duration: 520, delay: 1560, easing: 'ease-out' });
     });
   }
 

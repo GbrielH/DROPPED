@@ -147,13 +147,6 @@ button { cursor: pointer; }
 .intro .trace path.comet { stroke-width: 3.2; filter: drop-shadow(0 0 4px currentColor); }
 /* sem JavaScript, a logo aparece pronta */
 .intro-js .intro .ink { opacity: 0; }
-.intro-ring {
-  position: absolute; left: 50%; top: 40%; width: 26vmin; aspect-ratio: 1; border-radius: 50%;
-  border: 3px solid var(--yellow); opacity: 0; transform: translate(-50%, -50%) scale(.2);
-  animation: ring .9s var(--ease) 1.6s;
-}
-.intro-ring.r2 { animation-delay: 1.72s; border-width: 1px; }
-@keyframes ring { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.2); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(5); } }
 .intro-crack {
   position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px;
   background: var(--yellow); box-shadow: 0 0 18px 2px rgba(255, 214, 10, .7);
