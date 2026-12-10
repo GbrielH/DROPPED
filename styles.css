@@ -610,7 +610,13 @@ button { cursor: pointer; }
 .foot-word.in use:nth-child(5) { transition-delay: .24s; }
 .foot-word.in use:nth-child(6) { transition-delay: .3s; }
 .foot-word.in use:nth-child(7) { transition-delay: .36s; }
+.foot-dev { display: inline-flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; transition: color .2s; }
+.foot-dev-logo { width: 52px; aspect-ratio: 240 / 233; flex: none; background: rgba(255, 255, 255, .72); -webkit-mask: url(assets/quimera-tech.png) center / contain no-repeat; mask: url(assets/quimera-tech.png) center / contain no-repeat; transition: background-color .2s, transform .25s; }
 .foot-dev b { color: var(--yellow); font-weight: 800; }
+.foot-dev:hover, .foot-dev:focus-visible { color: #fff; }
+.foot-dev:hover b, .foot-dev:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
+.foot-dev:hover .foot-dev-logo, .foot-dev:focus-visible .foot-dev-logo { background: var(--yellow); transform: scale(1.06); }
+.foot-bottom { align-items: center; }
 .foot-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-top: 26px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .16); font: 600 11.5px/1.5 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
 
 /* =========================================================================
