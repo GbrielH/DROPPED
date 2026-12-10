@@ -10,7 +10,7 @@
 window.DROPPED_TECIDOS = [
   { nome: 'Dry Sport liso', categoria: 'Esportivo', foto: 'assets/tecidos/dry-sport-liso-1.webp', foto2: 'assets/tecidos/dry-sport-liso-2.webp',
     descricao: 'Leve, respirável e de secagem rápida. O clássico do fardamento esportivo e do interclasse.' },
-  { nome: 'Dry elastano', categoria: 'Esportivo', foto: '',
+  { nome: 'Dry elastano', categoria: 'Esportivo', foto: 'assets/tecidos/dry-elastano-1.webp', foto2: 'assets/tecidos/dry-elastano-2.webp',
     descricao: 'Dry com elastano: estica e acompanha o movimento. Veste mais justo, ótimo para jogo e treino.' },
   { nome: 'Colmeia', categoria: 'Esportivo', foto: 'assets/tecidos/colmeia-1.webp', foto2: 'assets/tecidos/colmeia-2.webp',
     descricao: 'Trama em furinhos, como uma colmeia, que deixa o ar passar. Fresca e leve para jogo e treino.', aviso: 'Consulte disponibilidade' },
